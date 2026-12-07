@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "image": "Castle.png",
+  "width": 1025,
+  "height": 1535,
+  "coordinates": "pixels; origin top-left; x right; y down; bbox = x,y,width,height; pivot relative to bbox top-left",
+  "captures": [
+    {
+      "name": "Castle_01",
+      "bbox": {
+        "x": 2,
+        "y": 1162,
+        "width": 1011,
+        "height": 371
+      },
+      "pivot": {
+        "x": 505.5,
+        "y": 185.5
+      },
+      "pivot_atlas": {
+        "x": 507.5,
+        "y": 1347.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Castle_02",
+      "bbox": {
+        "x": 2,
+        "y": 779,
+        "width": 997,
+        "height": 381
+      },
+      "pivot": {
+        "x": 498.5,
+        "y": 182.5
+      },
+      "pivot_atlas": {
+        "x": 500.5,
+        "y": 961.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Castle_03",
+      "bbox": {
+        "x": 2,
+        "y": 392,
+        "width": 1021,
+        "height": 385
+      },
+      "pivot": {
+        "x": 510.5,
+        "y": 181.5
+      },
+      "pivot_atlas": {
+        "x": 512.5,
+        "y": 573.5
+      },
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Castle_04",
+      "bbox": {
+        "x": 2,
+        "y": 2,
+        "width": 1009,
+        "height": 388
+      },
+      "pivot": {
+        "x": 504.5,
+        "y": 194.0
+      },
+      "pivot_atlas": {
+        "x": 506.5,
+        "y": 196.0
+      },
+      "visible": true,
+      "opacity": 1.0
+    }
+  ]
+}

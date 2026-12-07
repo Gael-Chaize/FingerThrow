@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "image": "Planche de sprites chevalier chibi médiéval_authored.png",
+  "width": 664,
+  "height": 779,
+  "coordinates": "pixels; origin top-left; x right; y down; bbox = x,y,width,height; pivot relative to bbox top-left",
+  "captures": [
+    {
+      "name": "Static_001",
+      "bbox": {
+        "x": 397,
+        "y": 2,
+        "width": 183,
+        "height": 278
+      },
+      "pivot": {
+        "x": 91.5,
+        "y": 139.0
+      },
+      "pivot_atlas": {
+        "x": 488.5,
+        "y": 141.0
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Walk_001",
+      "bbox": {
+        "x": 189,
+        "y": 2,
+        "width": 206,
+        "height": 280
+      },
+      "pivot": {
+        "x": 100.0,
+        "y": 140.0
+      },
+      "pivot_atlas": {
+        "x": 289.0,
+        "y": 142.0
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Walk_002",
+      "bbox": {
+        "x": 2,
+        "y": 2,
+        "width": 185,
+        "height": 283
+      },
+      "pivot": {
+        "x": 92.5,
+        "y": 141.5
+      },
+      "pivot_atlas": {
+        "x": 94.5,
+        "y": 143.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Victory_001",
+      "bbox": {
+        "x": 2,
+        "y": 543,
+        "width": 233,
+        "height": 234
+      },
+      "pivot": {
+        "x": 134.5,
+        "y": 117.0
+      },
+      "pivot_atlas": {
+        "x": 136.5,
+        "y": 660.0
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Death_001",
+      "bbox": {
+        "x": 438,
+        "y": 287,
+        "width": 224,
+        "height": 253
+      },
+      "pivot": {
+        "x": 118.0,
+        "y": 129.5
+      },
+      "pivot_atlas": {
+        "x": 556.0,
+        "y": 416.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Turn_001",
+      "bbox": {
+        "x": 236,
+        "y": 287,
+        "width": 200,
+        "height": 254
+      },
+      "pivot": {
+        "x": 100.0,
+        "y": 127.0
+      },
+      "pivot_atlas": {
+        "x": 336.0,
+        "y": 414.0
+      },
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Turn_002",
+      "bbox": {
+        "x": 2,
+        "y": 287,
+        "width": 232,
+        "height": 254
+      },
+      "pivot": {
+        "x": 124.0,
+        "y": 131.0
+      },
+      "pivot_atlas": {
+        "x": 126.0,
+        "y": 418.0
+      },
+      "visible": true,
+      "opacity": 1.0
+    }
+  ]
+}

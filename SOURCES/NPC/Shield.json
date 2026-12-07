@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "image": "Shield.png",
+  "width": 626,
+  "height": 631,
+  "coordinates": "pixels; origin top-left; x right; y down; bbox = x,y,width,height; pivot relative to bbox top-left",
+  "captures": [
+    {
+      "name": "Shield_01",
+      "bbox": {
+        "x": 2,
+        "y": 323,
+        "width": 301,
+        "height": 306
+      },
+      "pivot": {
+        "x": 146.5,
+        "y": 153.0
+      },
+      "pivot_atlas": {
+        "x": 148.5,
+        "y": 476.0
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Shield_02",
+      "bbox": {
+        "x": 322,
+        "y": 2,
+        "width": 302,
+        "height": 307
+      },
+      "pivot": {
+        "x": 151.0,
+        "y": 153.5
+      },
+      "pivot_atlas": {
+        "x": 473.0,
+        "y": 155.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Shield_03",
+      "bbox": {
+        "x": 2,
+        "y": 2,
+        "width": 318,
+        "height": 319
+      },
+      "pivot": {
+        "x": 159.0,
+        "y": 159.5
+      },
+      "pivot_atlas": {
+        "x": 161.0,
+        "y": 161.5
+      },
+      "visible": true,
+      "opacity": 1.0
+    }
+  ]
+}

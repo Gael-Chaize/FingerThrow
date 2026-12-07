@@ -1,0 +1,76 @@
+name: Publish Godot Web to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: Export the Godot debug build instead of release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_RELEASE: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Install matching Godot and Web templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot_dir="$RUNNER_TEMP/godot"
+          mkdir -p "$godot_dir"
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE"
+          asset="Godot_v${GODOT_RELEASE}_linux.x86_64"
+          curl --fail --location --retry 3 "$base/$asset.zip" -o "$godot_dir/engine.zip"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_RELEASE}_export_templates.tpz" -o "$godot_dir/templates.tpz"
+          unzip -q "$godot_dir/engine.zip" -d "$godot_dir"
+          chmod +x "$godot_dir/$asset"
+          template_version="${GODOT_RELEASE/-/.}"
+          actual_version="$("$godot_dir/$asset" --version)"
+          [[ "$actual_version" == "$template_version."* ]]
+          [[ "$(unzip -p "$godot_dir/templates.tpz" templates/version.txt | tr -d '\r\n')" == "$template_version" ]]
+          template_dir="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$template_version"
+          mkdir -p "$template_dir"
+          unzip -q -j "$godot_dir/templates.tpz" 'templates/web_*.zip' -d "$template_dir"
+          echo "GODOT_BIN=$godot_dir/$asset" >> "$GITHUB_ENV"
+      - name: Export Web PWA and verify the bundle
+        shell: bash
+        env:
+          EXPORT_DEBUG: ${{ inputs.debug }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/pages-output"
+          mkdir -p "$output"
+          mode=--export-release
+          if [[ "$EXPORT_DEBUG" == true ]]; then mode=--export-debug; fi
+          "$GODOT_BIN" --headless --path . --editor --import
+          "$GODOT_BIN" --headless --path . "$mode" "Web PWA" "$output/index.html"
+          python3 web/prepare_pwa.py "$output"
+          node --check "$output/index.service.worker.js"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-output
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

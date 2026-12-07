@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "image": "Fireball.png",
+  "width": 772,
+  "height": 646,
+  "coordinates": "pixels; origin top-left; x right; y down; bbox = x,y,width,height; pivot relative to bbox top-left",
+  "captures": [
+    {
+      "name": "Fireball_01",
+      "bbox": {
+        "x": 2,
+        "y": 389,
+        "width": 240,
+        "height": 255
+      },
+      "pivot": {
+        "x": 103.0,
+        "y": 136.5
+      },
+      "pivot_atlas": {
+        "x": 105.0,
+        "y": 525.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Fireball_02",
+      "bbox": {
+        "x": 490,
+        "y": 389,
+        "width": 255,
+        "height": 253
+      },
+      "pivot": {
+        "x": 132.5,
+        "y": 132.5
+      },
+      "pivot_atlas": {
+        "x": 622.5,
+        "y": 521.5
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Fireball_03",
+      "bbox": {
+        "x": 514,
+        "y": 2,
+        "width": 256,
+        "height": 256
+      },
+      "pivot": {
+        "x": 129.0,
+        "y": 152.0
+      },
+      "pivot_atlas": {
+        "x": 643.0,
+        "y": 154.0
+      },
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Fireball_04",
+      "bbox": {
+        "x": 244,
+        "y": 389,
+        "width": 244,
+        "height": 254
+      },
+      "pivot": {
+        "x": 125.0,
+        "y": 136.0
+      },
+      "pivot_atlas": {
+        "x": 369.0,
+        "y": 525.0
+      },
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "Fireball_Burst",
+      "bbox": {
+        "x": 2,
+        "y": 2,
+        "width": 510,
+        "height": 385
+      },
+      "pivot": {
+        "x": 255.0,
+        "y": 211.5
+      },
+      "pivot_atlas": {
+        "x": 257.0,
+        "y": 213.5
+      },
+      "visible": false,
+      "opacity": 0.3113207547169811
+    }
+  ]
+}
