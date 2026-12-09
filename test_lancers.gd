@@ -65,7 +65,7 @@ func run_checks() -> void:
 	game.restart_game()
 	game.spawn_remaining = 1000
 	game._update_enemies(game.stage_banner_duration)
-	assert(game.pending_types.count(3) == 2 and game.lives_label.visible, "Lancer-only waves keep life system active")
+	assert(game.pending_types.count(3) == 2 and game._enemy_mode_active(), "Lancer-only waves keep enemy mode active")
 	game.free()
 	print("PASS: lancer frontal lethality, no recoil, red puck, side/rear kills, obstacle avoidance, speed and waves")
 	quit()

@@ -93,7 +93,7 @@ func run_checks() -> void:
 	assert(game.pending_types.count(2) == 1, "One defender in each wave by default")
 	game.setting_fields["wave_size"].value = 0
 	game.setting_fields["defenders_per_wave"].value = 2
-	assert(game._enemy_mode_active() and game.lives_label.visible, "Defender-only mode keeps lives active")
+	assert(game._enemy_mode_active(), "Defender-only mode keeps enemy mode active")
 	game._update_enemies(0.01)
 	game._update_enemies(0.4)
 	assert(game.enemies.size() == 2, "Defender-only waves spawn configured count")
@@ -103,7 +103,7 @@ func run_checks() -> void:
 	game._update_enemies(0.01)
 	assert(game.lives == 2, "Defender-only mode loses life at bottom")
 	game.setting_fields["defenders_per_wave"].value = 0
-	assert(not game._enemy_mode_active() and game.enemies.is_empty() and not game.lives_label.visible, "Both counts zero disables enemies and lives")
+	assert(not game._enemy_mode_active() and game.enemies.is_empty(), "Both counts zero disables enemies and lives")
 	game._update_enemies(100)
 	assert(game.pending_enemies == 0, "Both zero stops all waves")
 	game.setting_fields["defenders_per_wave"].value = 1

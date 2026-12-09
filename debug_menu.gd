@@ -65,7 +65,6 @@ var stage_waiting_for_clear := false
 var stage_banner_remaining := 0.0
 var stage_label: Label
 var lives := MAX_LIVES
-var lives_label: Label
 var final_score_label: Label
 var score := 0
 var dragged_object: Node2D
@@ -82,7 +81,6 @@ var bounce_count := 0
 var enemy_hit_count := 0
 var puck_life_active := false
 var puck_exploded := false
-var puck_life_label: Label
 var combo_label: Label
 var combo_hits := 0
 var combo_shot_active := false
@@ -115,6 +113,7 @@ var contacting := false
 var samples: Array[Dictionary] = []
 var last_throw := Vector2.ZERO
 @onready var debug_panel: PanelContainer = $DebugOverlay/Panel
+@onready var debug_button: Button = $DebugOverlay/DebugButton
 var readout: Label
 var settings_path := "user://debug_settings.cfg"
 var debug_settings := ConfigFile.new()
@@ -151,11 +150,34 @@ func _ready() -> void:
 		var old_height: Variant = debug_settings.get_value("debug", "shooting_zone_percent")
 		if old_height is float or old_height is int:
 			debug_settings.set_value("debug", "spawn_bottom_percent", float(old_height) * 0.5)
+	if OS.has_feature("web_android"):
+		_import_laptop_settings()
 	add_child(damage_feedback)
 	Input.use_accumulated_input = false
+	_setup_debug_button()
 	_build_debug_panel()
 	_update_dimensions()
 	restart_game()
+
+func _import_laptop_settings() -> void:
+	if settings_path.is_empty() or debug_settings.has_section_key("imports", "laptop_debug_settings"):
+		return
+	var snapshot := ConfigFile.new()
+	var error := snapshot.load("res://mobile_debug_settings.cfg")
+	if error != OK:
+		push_warning("Impossible de charger les réglages du laptop : %s" % error_string(error))
+		return
+	for key in snapshot.get_section_keys("debug"):
+		debug_settings.set_value("debug", key, snapshot.get_value("debug", key))
+	debug_settings.set_value("imports", "laptop_debug_settings", true)
+	_save_debug_settings()
+
+func _save_debug_settings() -> void:
+	if settings_path.is_empty():
+		return
+	var error := debug_settings.save(settings_path)
+	if error != OK:
+		push_warning("Impossible de sauvegarder les réglages debug : %s" % error_string(error))
 
 func zone_radius() -> float:
 	return minf(shooting_zone_radius, get_viewport_rect().size.x * 0.5)
@@ -215,8 +237,7 @@ func _input(event: InputEvent) -> void:
 			_cancel_swipe()
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB:
-			debug_panel.visible = not debug_panel.visible
-			_cancel_swipe()
+			_toggle_debug_panel()
 			get_viewport().set_input_as_handled()
 		elif game_over_ready and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 			debug_panel.hide()
@@ -236,6 +257,9 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if debug_panel.visible:
 		return
+	# Touch-to-mouse emulation drives the GUI. Gameplay uses the original touch.
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and touch_index == -1:
 		if event.pressed:
 			_begin_swipe(event.position)
@@ -247,7 +271,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_cancel_swipe()
 	elif event is InputEventScreenTouch:
-		if event.pressed and not pointer_down:
+		if event.pressed and not pointer_down and not debug_button.get_global_rect().has_point(event.position):
 			touch_index = event.index
 			_begin_swipe(event.position)
 		elif not event.pressed and event.index == touch_index:
@@ -361,7 +385,6 @@ func _notification(what: int) -> void:
 		_cancel_swipe()
 
 func _physics_process(delta: float) -> void:
-	_update_puck_life_label()
 	if debug_panel.visible:
 		return
 	_advance_castle_shake(delta)
@@ -470,7 +493,6 @@ func _physics_process(delta: float) -> void:
 		reset_puck()
 	if is_instance_valid(readout):
 		readout.text = "Vitesse : %.0f px/s\nDernier lancer : (%.0f, %.0f)" % [velocity.length(), last_throw.x, last_throw.y]
-	_update_puck_life_label()
 	fx_halo_layer.queue_redraw()
 	queue_redraw()
 
@@ -521,6 +543,22 @@ func _draw() -> void:
 	_draw_puck_trail()
 	_update_fireball_look()
 	fireball_visual.show_ball(puck_position, puck_radius, piercing)
+
+func _setup_debug_button() -> void:
+	debug_button.add_theme_font_size_override("font_size", 26)
+	var colors := {"normal": Color("302820"), "hover": Color("47392e"), "pressed": Color("66503d")}
+	for state in colors:
+		var style := StyleBoxFlat.new()
+		style.bg_color = colors[state]
+		style.border_color = Color("fff3d4")
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(24)
+		debug_button.add_theme_stylebox_override(state, style)
+	debug_button.pressed.connect(_toggle_debug_panel)
+
+func _toggle_debug_panel() -> void:
+	_cancel_swipe()
+	debug_panel.visible = not debug_panel.visible
 
 func _build_debug_panel() -> void:
 	var box := VBoxContainer.new()
@@ -584,12 +622,6 @@ func _build_debug_panel() -> void:
 	restart.text = "Recommencer (3 vies)"
 	restart.pressed.connect(restart_game)
 	box.add_child(restart)
-	lives_label = Label.new()
-	lives_label.position = Vector2(16, 12)
-	lives_label.add_theme_color_override("font_color", Color.BLACK)
-	lives_label.add_theme_font_size_override("font_size", 22)
-	lives_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$Debug.add_child(lives_label)
 	final_score_label = Label.new()
 	final_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	final_score_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -604,11 +636,6 @@ func _build_debug_panel() -> void:
 	stage_label.name = "StageBanner"
 	$Debug.add_child(stage_label)
 	stage_label.hide()
-	puck_life_label = Label.new()
-	puck_life_label.position = Vector2(16, 42)
-	puck_life_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	puck_life_label.add_theme_color_override("font_color", Color.BLACK)
-	$Debug.add_child(puck_life_label)
 	combo_label = Label.new()
 	combo_label.position = Vector2(0, get_viewport_rect().size.y * 0.23)
 	combo_label.size = Vector2(get_viewport_rect().size.x, 60)
@@ -621,7 +648,7 @@ func _build_debug_panel() -> void:
 	$Debug.add_child(combo_label)
 	var hint := Label.new()
 	hint.add_theme_color_override("font_color", Color.BLACK)
-	hint.text = "Clic maintenu + swipe sur le palet\nTab : réglages • R : replacer"
+	hint.text = "Glisse dans la zone de tir pour lancer"
 	hint.position = Vector2(16, 710)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$Debug.add_child(hint)
@@ -670,10 +697,7 @@ func _add_setting(box: VBoxContainer, caption: String, property: String, low: fl
 		if property in ["wave_size", "defenders_per_wave", "lancers_per_wave"] and (value == 0 or previous_value == 0):
 			_reset_enemy_mode()
 		debug_settings.set_value("debug", property, value)
-		if not settings_path.is_empty():
-			var error := debug_settings.save(settings_path)
-			if error != OK:
-				push_warning("Impossible de sauvegarder les reglages debug : %s" % error_string(error))
+		_save_debug_settings()
 		if property in ["wave_interval", "stage_end_wave_frequency", "waves_per_stage"]:
 			wave_remaining = minf(wave_remaining, _stage_wave_interval())
 		if property in ["spawn_bottom_percent", "shooting_zone_radius", "shooting_zone_lift"] and velocity == Vector2.ZERO:
@@ -854,12 +878,9 @@ func restart_game() -> void:
 
 func _update_lives() -> void:
 	_update_castle()
-	lives_label.visible = _enemy_mode_active()
-	lives_label.text = "Vies : %d  |  Vague %d  |  Score : %d" % [lives, wave_number, score]
 	final_score_label.visible = game_over_ready
 	if game_over_ready:
 		final_score_label.text = "Score  %d\nVague  %d" % [score, wave_number]
-		lives_label.text = "Game over - Entrée : recommencer"
 
 func _spawn_enemy(is_extra_life: bool = false, is_defender: bool = false, is_lancer: bool = false) -> bool:
 	if not _enemy_mode_active():
@@ -968,7 +989,6 @@ func _advance_wave_schedule(delta: float) -> void:
 			pending_types.insert(randi_range(maxi(0, pending_types.size() - int(wave_size)), pending_types.size()), 1)
 		pending_enemies = pending_types.size()
 		wave_remaining = _stage_wave_interval()
-		_update_lives()
 
 func _stage_wave_interval() -> float:
 	if stage_wave_count == 0:
@@ -1008,13 +1028,6 @@ func _explode_puck() -> void:
 		particles.append({"position": at, "velocity": Vector2.from_angle(randf() * TAU) * randf_range(70, 220), "life": randf_range(0.3, 0.6), "color": Color("ff9650")})
 	puck_exploded = true
 	reset_puck()
-
-func _update_puck_life_label() -> void:
-	if not is_instance_valid(puck_life_label):
-		return
-	var b := "%d / %d" % [bounce_count, int(bounce_life)] if bounce_life > 0 else "%d / infini" % bounce_count
-	var e := "%d / %d" % [enemy_hit_count, int(enemy_hit_life)] if enemy_hit_life > 0 else "%d / infini" % enemy_hit_count
-	puck_life_label.text = "Rebonds : %s | Ennemis : %s" % [b, e]
 
 func _reset_enemy_mode() -> void:
 	_clear_victory_scene()
@@ -1057,10 +1070,7 @@ func _add_toggle(box: VBoxContainer, caption: String, property: String) -> void:
 		set(property, enabled)
 		queue_redraw()
 		debug_settings.set_value("debug", property, enabled)
-		if not settings_path.is_empty():
-			var error := debug_settings.save(settings_path)
-			if error != OK:
-				push_warning("Impossible de sauvegarder les reglages debug : %s" % error_string(error))
+		_save_debug_settings()
 	)
 	box.add_child(field)
 
@@ -1203,7 +1213,6 @@ func _draw_puck_trail() -> void:
 func _add_score(points: int) -> void:
 	if lives > 0:
 		score += points
-		_update_lives()
 
 func _begin_victory_scene() -> void:
 	game_over_ready = true

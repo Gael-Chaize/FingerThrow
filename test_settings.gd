@@ -36,7 +36,29 @@ func run_checks() -> void:
 	for item in relaunched.obstacles:
 		assert(item.dimensions.is_equal_approx(item.sprite_texture.get_size() * (expected.obstacle_scale_percent / 100.0)), "Restored obstacle geometry")
 	assert(relaunched.lives == 3, "Session starts fresh")
+	relaunched._import_laptop_settings()
 	relaunched.free()
+	var mobile = load("res://main.tscn").instantiate()
+	mobile.settings_path = path
+	root.add_child(mobile)
+	var snapshot := ConfigFile.new()
+	assert(snapshot.load("res://mobile_debug_settings.cfg") == OK)
+	for property in mobile.setting_fields:
+		var value: Variant = snapshot.get_value("debug", property)
+		if value is bool:
+			assert(mobile.get(property) == value, "Imported laptop toggle: " + property)
+		else:
+			assert(is_equal_approx(mobile.get(property), float(value)), "Imported laptop setting: " + property)
+	mobile.setting_fields["puck_radius"].value = 24.0
+	mobile.free()
+	var mobile_relaunched = load("res://main.tscn").instantiate()
+	mobile_relaunched.settings_path = path
+	root.add_child(mobile_relaunched)
+	mobile_relaunched._import_laptop_settings()
+	var saved := ConfigFile.new()
+	assert(saved.load(path) == OK)
+	assert(saved.get_value("debug", "puck_radius") == 24.0, "One-time import preserves later mobile edits")
+	mobile_relaunched.free()
 	DirAccess.remove_absolute(path)
-	print("PASS: all debug settings saved on edit and restored in a fresh scene, including UI and geometry")
+	print("PASS: debug settings, geometry and one-time laptop import")
 	quit()

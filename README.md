@@ -31,7 +31,7 @@ Les ennemis descendent jusqu'au bas de l'ecran. Le contact de leur rectangle ave
 
 ## Pause et vie du palet
 
-Tab ouvre le debug et met la simulation en pause : palet, ennemis, vagues et particules restent figés. Fermer le panneau reprend le jeu. Les textes du HUD sont noirs pour être lisibles sur le fond clair.
+Le bouton rond « ⋯ » en haut à droite ouvre ou ferme le debug au toucher et à la souris. Tab reste disponible au clavier. Le panneau met la simulation en pause jusqu’à sa fermeture.
 
 Deux réglages indépendants, réinitialisés à chaque lancer : « Rebonds max » compte les rebonds effectifs sur les bords et obstacles ; « Touches max » compte les ennemis détruits. Une valeur de 0 signifie illimité pour ce compteur. Atteindre l'une des limites positives fait exploser le palet en particules bleues et le replace au centre de la zone de tir, sans retirer une vie au joueur. Les deux compteurs sont affichés sous les vies. Valeurs initiales : 0 / 0.
 
@@ -108,6 +108,7 @@ Le preset **Web PWA** utilise le rendu Compatibility, un export Web sans threads
 - Le Service Worker produit par Godot est adapt? lors de la pr?paration du bundle pour mettre en cache le `.wasm`, le `.pck`, le manifeste, les ic?nes et les autres fichiers d?s son installation. Le cache est propre ? l'URL du projet. Dans DevTools, v?rifiez **Application ? Service Workers** pour l'?tat *activated*, et **Cache Storage** pour `index.wasm` et `index.pck`.
 - Pour r?cup?rer une version, rouvrez l'application en ligne. Si l'ancienne version tourne encore et qu'une mise ? jour est pr?te, le bouton **Installer la mise ? jour** recharge le jeu. Si la mise ? jour ne s'affiche pas, fermez les fen?tres de l'application et rouvrez-la en ligne.
 - Godot conserve les fichiers `user://`, dont les r?glages du debug, dans IndexedDB. Une mise ? jour remplace le cache des fichiers du jeu et garde cette base. Utilisez la m?me URL, le m?me profil Chrome et un onglet normal. Effacer les donn?es du site ou changer de domaine ou de chemin peut faire perdre l'acc?s ? la sauvegarde. Android ou Chrome peuvent ?vincer le cache en cas de manque d'espace. [Export Web et stockage Godot](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+- Au premier lancement de cette version Web sur Android, `mobile_debug_settings.cfg` applique une copie des réglages du laptop. Les réglages modifiés ensuite sur le téléphone sont conservés aux relances suivantes.
 
 ### D?bogage Android et v?rification locale
 

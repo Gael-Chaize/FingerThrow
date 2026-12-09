@@ -349,13 +349,13 @@ func run_checks() -> void:
 	assert(game.obstacles.size() == 1, "Can add after removing all")
 	game.setting_fields["obstacle_count"].value = 0
 	game.setting_fields["wave_size"].value = 0
-	assert(game.enemies.is_empty() and not game.lives_label.visible, "Zero enemies disables enemies and life HUD")
+	assert(game.enemies.is_empty() and not game._enemy_mode_active(), "Zero enemies disables enemy mode")
 	game._update_enemies(100)
 	assert(game.enemies.is_empty() and game.pending_enemies == 0, "Zero enemies disables all waves and green bonuses")
 	game.restart_game()
-	assert(not game.lives_label.visible, "Restart preserves disabled enemy mode")
+	assert(not game._enemy_mode_active(), "Restart preserves disabled enemy mode")
 	game.setting_fields["wave_size"].value = 3
-	assert(game.lives_label.visible and game.lives == 3, "Reenabling enemies restores life HUD")
+	assert(game._enemy_mode_active() and game.lives == 3, "Reenabling enemies restores three lives")
 	game.restart_game()
 	assert(game.waves_per_stage == 10 and game.stage_banner_duration == 2, "Default stage settings")
 	assert(game.stage_end_wave_frequency == 2, "Default stage cadence doubles")
